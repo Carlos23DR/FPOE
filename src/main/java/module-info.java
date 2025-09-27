@@ -12,6 +12,7 @@ module org.example.quicktype {
     exports org.example.quicktype;
     exports org.example.quicktype.model.player;
     exports org.example.quicktype.model.alert;
+    exports org.example.quicktype.model.game;
     exports org.example.quicktype.controller;
     exports org.example.quicktype.view;
 }
