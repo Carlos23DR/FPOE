@@ -1,0 +1,9 @@
+/home/runner/workspace/src/main/java/org/example/quicktype/MainApp.java
+/home/runner/workspace/src/main/java/org/example/quicktype/view/GameStage.java
+/home/runner/workspace/src/main/java/org/example/quicktype/model/alert/IAlertBox.java
+/home/runner/workspace/src/main/java/module-info.java
+/home/runner/workspace/src/main/java/org/example/quicktype/model/player/Player.java
+/home/runner/workspace/src/main/java/org/example/quicktype/model/alert/AlertBox.java
+/home/runner/workspace/src/main/java/org/example/quicktype/controller/GameController.java
+/home/runner/workspace/src/main/java/org/example/quicktype/view/WelcomeStage.java
+/home/runner/workspace/src/main/java/org/example/quicktype/controller/WelcomeController.java
