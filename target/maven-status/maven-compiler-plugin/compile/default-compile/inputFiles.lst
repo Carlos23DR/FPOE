@@ -7,3 +7,4 @@
 /home/runner/workspace/src/main/java/org/example/quicktype/controller/GameController.java
 /home/runner/workspace/src/main/java/org/example/quicktype/view/WelcomeStage.java
 /home/runner/workspace/src/main/java/org/example/quicktype/controller/WelcomeController.java
+/home/runner/workspace/src/main/java/org/example/quicktype/model/game/GameModel.java

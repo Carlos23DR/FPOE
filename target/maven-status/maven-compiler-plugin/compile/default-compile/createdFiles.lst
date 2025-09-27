@@ -9,3 +9,4 @@ org/example/quicktype/view/GameStage$GameStageHolder.class
 org/example/quicktype/view/WelcomeStage$WelcomeStageHolder.class
 module-info.class
 org/example/quicktype/model/alert/AlertBox.class
+org/example/quicktype/model/game/GameModel.class
