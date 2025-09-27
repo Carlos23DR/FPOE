@@ -23,7 +23,7 @@ task = "shell.exec"
 args = "mvn clean javafx:run"
 
 [workflows.workflow.metadata]
-outputType = "console"
+outputType = "vnc"
 
 [nix]
 channel = "stable-25_05"
