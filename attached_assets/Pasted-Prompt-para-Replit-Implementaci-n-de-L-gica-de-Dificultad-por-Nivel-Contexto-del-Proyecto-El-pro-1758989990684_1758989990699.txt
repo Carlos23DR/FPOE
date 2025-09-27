@@ -1,0 +1,39 @@
+Prompt para Replit (Implementación de Lógica de Dificultad por Nivel)
+Contexto del Proyecto: El proyecto es el juego "Escritura Rápida" desarrollado en Java y JavaFX, utilizando la arquitectura Modelo-Vista-Controlador (MVC). Se requiere modificar la lógica que controla el límite de tiempo de los niveles.
+Requisitos de Implementación:
+1. Lógica del Juego (Model/Controller): Crea o modifica la clase responsable de manejar la lógica del juego (probablemente el GameModel o una parte del GameController para gestionar el estado y el cálculo de tiempo).
+2. Variables de Estado: Deben existir variables para almacenar el nivel actual (asume que el nivel inicial es 1) y el tiempo límite actual.
+3. Tiempo Inicial: El tiempo inicial para el Nivel 1 debe ser de 20 segundos.
+4. Regla de Progresión de Dificultad: Implementa una función o método que calcule el nuevo límite de tiempo cuando el jugador avanza de nivel, basándose en la siguiente regla:
+    ◦ El tiempo de juego debe disminuir en 4 segundos cada vez que se superan 2 niveles.
+    ◦ El tiempo límite nunca debe ser inferior al mínimo absoluto de 2 segundos.
+Detalles de la Lógica de Tiempo:
+• Nivel 1: 20 segundos
+• Nivel 2: 20 segundos (No ha completado 2 niveles nuevos)
+• Nivel 3: 16 segundos (Completó 2 niveles, reducción de 4s)
+• Nivel 4: 16 segundos
+• Nivel 5: 12 segundos (Completó 4 niveles, reducción total de 8s)
+• ...y así sucesivamente, asegurando que el tiempo mínimo sea 2 segundos.
+Estructura Sugerida para el Cálculo de Tiempo (Ejemplo en Java):
+// Suponiendo que esta lógica reside en el GameModel o GameController,
+// y se llama al iniciar un nuevo nivel.
+
+public double calcularTiempoLimite(int nivelActual) {
+    // Tiempo inicial base
+    final int TIEMPO_INICIAL = 20;
+    // Reducción por cada 2 niveles
+    final int REDUCCION_POR_CICLO = 4;
+    // Tiempo mínimo
+    final int TIEMPO_MINIMO = 2;
+
+    // Calcular cuántos ciclos de 2 niveles se han completado.
+    // El primer ciclo de reducción ocurre en el nivel 3 (tras completar 2 niveles).
+    int ciclosCompletados = (nivelActual - 1) / 2;
+    
+    double nuevoTiempo = TIEMPO_INICIAL - (ciclosCompletados * REDUCCION_POR_CICLO);
+    
+    // Asegurar que el tiempo no sea menor al mínimo de 2 segundos.
+    return Math.max(nuevoTiempo, TIEMPO_MINIMO);
+}
+Tarea para Replit:
+Modifica (o crea) el componente de lógica del juego (Model/Controller) e implementa la función calcularTiempoLimite(int nivelActual) siguiendo la regla de reducción de 4 segundos cada 2 niveles, garantizando un mínimo de 2 segundos. Asegúrate de que el resultado de esta función se use para iniciar el temporizador de cada nuevo nivel.
