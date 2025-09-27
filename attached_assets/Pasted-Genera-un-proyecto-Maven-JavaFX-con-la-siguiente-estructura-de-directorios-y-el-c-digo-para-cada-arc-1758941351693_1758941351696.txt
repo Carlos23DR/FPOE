@@ -1,0 +1,432 @@
+Genera un proyecto Maven/JavaFX con la siguiente estructura de directorios y el código para cada archivo. El paquete base es org.example.quicktype.
+IMPORTANTE: El código debe incluir Javadoc básico para clases e interfaces (@author, @version) y la lógica de navegación entre la pantalla de bienvenida y la pantalla principal del juego, tal como se implementa en los ejemplos MVC de JavaFX (usando clases que extienden Stage y el patrón Singleton).
+ESTRUCTURA DEL PROYECTO Y CONFIGURACIÓN
+1. Archivo de Configuración (module-info.java)
+Ruta: src/main/java/module-info.java
+module org.example.quicktype {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires javafx.graphics; // Se requiere para Stage y Scene
+
+    // Abrir (opens) los paquetes al módulo javafx.fxml para que cargue las vistas
+    opens org.example.quicktype to javafx.fxml, javafx.graphics;
+    opens org.example.quicktype.controller to javafx.fxml;
+    opens org.example.quicktype.view to javafx.fxml;
+    
+    // Exportar (exports) el paquete principal y los paquetes de controladores, modelos y vistas.
+    exports org.example.quicktype;
+    exports org.example.quicktype.model.player;
+    exports org.example.quicktype.model.alert;
+    exports org.example.quicktype.controller;
+    exports org.example.quicktype.view;
+}
+2. Clase Principal (MainApp.java)
+Esta clase extiende Application y lanza la pantalla de bienvenida.
+Ruta: src/main/java/org/example/quicktype/MainApp.java
+package org.example.quicktype;
+
+import javafx.application.Application;
+import javafx.stage.Stage;
+import org.example.quicktype.view.WelcomeStage;
+import java.io.IOException;
+
+/**
+ * @author IA Developer
+ * @version 1.0
+ * Clase principal que inicializa la aplicación JavaFX y carga el Stage de bienvenida.
+ */
+public class MainApp extends Application {
+
+    @Override
+    public void start(Stage primaryStage) throws IOException {
+        // Ignoramos el primaryStage y usamos nuestra clase WelcomeStage que ya contiene la lógica de carga.
+        WelcomeStage.getInstance(); // Llamada al Singleton para mostrar la ventana de bienvenida [13, 14].
+    }
+
+    public static void main(String[] args) {
+        launch(args);
+    }
+}
+MODELO (Model)
+El Modelo contiene la lógica de negocio y las estructuras de datos.
+3. Clase Player (model/Player.java)
+Clase de datos simple (POJO).
+Ruta: src/main/java/org/example/quicktype/model/player/Player.java
+package org.example.quicktype.model.player;
+
+/**
+ * @author IA Developer
+ * @version 1.0
+ * Representa al jugador con un ID y un nombre de usuario (nickname).
+ */
+public class Player {
+    private int id;
+    private String nickname;
+
+    public Player(int id, String nickname) { // El constructor debe asignar las variables [15, 16]
+        this.id = id;
+        this.nickname = nickname;
+    }
+
+    // Getters y Setters
+    public int getId() {
+        return id;
+    }
+
+    public String getNickname() {
+        return nickname;
+    }
+
+    public void setNickname(String nickname) {
+        this.nickname = nickname;
+    }
+    
+    public void setId(int id) {
+        this.id = id;
+    }
+}
+4. Interfaz IAlertBox (model/alert/IAlertBox.java)
+Define el contrato para mostrar alertas.
+Ruta: src/main/java/org/example/quicktype/model/alert/IAlertBox.java
+package org.example.quicktype.model.alert;
+
+/**
+ * @author IA Developer
+ * @version 1.0
+ * Interfaz que define un contrato para mostrar ventanas de alerta.
+ */
+public interface IAlertBox {
+    // Firma del método para mostrar una alerta con título, cabecera y contenido.
+    void showAlert(String title, String header, String content); 
+}
+5. Clase AlertBox (model/alert/AlertBox.java)
+Implementación concreta del manejo de alertas usando javafx.scene.control.Alert.
+Ruta: src/main/java/org/example/quicktype/model/alert/AlertBox.java
+package org.example.quicktype.model.alert;
+
+import javafx.scene.control.Alert;
+import javafx.scene.control.Alert.AlertType; // Importar el tipo de alerta
+
+/**
+ * @author IA Developer
+ * @version 1.0
+ * Implementa la lógica para mostrar una alerta en la GUI [21-24].
+ */
+public class AlertBox implements IAlertBox {
+
+    @Override
+    public void showAlert(String title, String header, String content) {
+        // Uso de javafx.scene.control.Alert
+        Alert alert = new Alert(AlertType.INFORMATION);
+        alert.setTitle(title); 
+        alert.setHeaderText(header); 
+        alert.setContentText(content); 
+        alert.showAndWait(); // Espera a que el usuario cierre la alerta.
+    }
+}
+VISTA (View) - Clases Stage
+Las clases Stage cargan las interfaces gráficas y manejan el patrón Singleton.
+6. WelcomeStage (view/WelcomeStage.java)
+Ventana de inicio que solicita el nombre de usuario.
+Ruta: src/main/java/org/example/quicktype/view/WelcomeStage.java
+package org.example.quicktype.view;
+
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.scene.image.Image;
+import javafx.stage.Stage;
+import java.io.IOException;
+
+/**
+ * @author IA Developer
+ * @version 1.0
+ * Stage para la ventana de bienvenida (pantalla de ingreso de nickname).
+ */
+public class WelcomeStage extends Stage {
+
+    public WelcomeStage() throws IOException {
+        // Cargar el FXML [25, 26]
+        FXMLLoader fxmlLoader = new FXMLLoader(getClass().getResource("/org/example/quicktype/welcome-view.fxml"));
+        Parent root = fxmlLoader.load();
+        
+        this.setTitle("Juego de Escritura Rápida"); // Título del Stage [26]
+        Scene scene = new Scene(root);
+        this.setScene(scene);
+        
+        // Configuración de la ventana [27, 28]
+        this.setResizable(false); 
+        
+        // Si hay un ícono disponible (favicon.png en la ruta resources/images/) se carga [29, 30]
+        // try {
+        //    Image icon = new Image(getClass().getResourceAsStream("/org/example/quicktype/images/favicon.png"));
+        //    this.getIcons().add(icon);
+        // } catch (Exception e) {
+        //     System.out.println("No se encontró el ícono.");
+        // }
+        
+        this.show();
+    }
+
+    // Implementación del patrón Singleton Holder [9-12]
+    private static class WelcomeStageHolder {
+        private static WelcomeStage INSTANCE;
+        static {
+            try {
+                INSTANCE = new WelcomeStage();
+            } catch (IOException e) {
+                // Manejar error de carga de FXML
+                e.printStackTrace();
+            }
+        }
+    }
+    
+    public static WelcomeStage getInstance() throws IOException {
+        return WelcomeStageHolder.INSTANCE;
+    }
+}
+7. GameStage (view/GameStage.java)
+Ventana principal del juego. Necesita exponer su controlador.
+Ruta: src/main/java/org/example/quicktype/view/GameStage.java
+package org.example.quicktype.view;
+
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import org.example.quicktype.controller.GameController;
+import java.io.IOException;
+
+/**
+ * @author IA Developer
+ * @version 1.0
+ * Stage para la vista principal del juego (Game View) [31, 32].
+ */
+public class GameStage extends Stage {
+    
+    private GameController gameController;
+
+    public GameStage() throws IOException {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/org/example/quicktype/game-view.fxml"));
+        Parent root = loader.load(); 
+        
+        // Obtener el controlador inmediatamente después de la carga
+        this.gameController = loader.getController();
+
+        this.setTitle("Escritura Rápida - Game"); 
+        Scene scene = new Scene(root); 
+        this.setScene(scene);
+        this.setResizable(false);
+    }
+    
+    public GameController getGameController() {
+        return gameController;
+    }
+    
+    // Implementación Singleton Holder
+    private static class GameStageHolder {
+        private static GameStage INSTANCE;
+        static {
+            try {
+                INSTANCE = new GameStage();
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+    
+    public static GameStage getInstance() throws IOException {
+        // Si no se ha instanciado, se construye, asegurando una única instancia [31, 32]
+        return GameStageHolder.INSTANCE;
+    }
+}
+CONTROLADOR (Controller)
+Los controladores manejan la lógica de interacción del usuario.
+8. WelcomeController (controller/WelcomeController.java)
+Controlador para la pantalla de bienvenida. Maneja el ingreso del nickname y la transición.
+Ruta: src/main/java/org/example/quicktype/controller/WelcomeController.java
+package org.example.quicktype.controller;
+
+import javafx.fxml.FXML; 
+import javafx.scene.control.TextField;
+import javafx.event.ActionEvent;
+import javafx.stage.Stage;
+import org.example.quicktype.model.player.Player;
+import org.example.quicktype.model.alert.AlertBox; 
+import org.example.quicktype.view.GameStage;
+
+import java.io.IOException;
+
+/**
+ * @author IA Developer
+ * @version 1.0
+ * Controlador para la pantalla de bienvenida.
+ */
+public class WelcomeController {
+
+    @FXML // Conexión con el elemento fx:id="nicknameTextField"
+    private TextField nicknameTextField; 
+    
+    @FXML
+    // Función que se llama al presionar el botón "Jugar" [33, 34]
+    public void onHandleButtonPlay(ActionEvent event) throws IOException { 
+        String nickname = nicknameTextField.getText();
+
+        if (nickname == null || nickname.trim().isEmpty()) {
+            // Mostrar alerta si el campo está vacío
+            new AlertBox().showAlert("Error", "Falta Nickname", "Por favor, ingresa tu nickname para empezar.");
+            return;
+        }
+
+        // 1. Crear el objeto Player (Modelo)
+        Player player = new Player(1, nickname); 
+
+        // 2. Mostrar Alerta usando el Modelo de Alerta [35, 36]
+        new AlertBox().showAlert(
+            "Juego de Escritura Rápida", 
+            "Bienvenido(a)", 
+            "Hola " + player.getNickname() + ", el juego de Escritura Rápida está listo para empezar."
+        );
+        
+        // 3. Obtener el Stage del Juego (GameStage)
+        GameStage gameStage = GameStage.getInstance();
+        
+        // 4. Pasar los datos del jugador al controlador del GameStage
+        GameController gameController = gameStage.getGameController();
+        gameController.setPlayer(player);
+        
+        // 5. Mostrar la ventana del juego
+        gameStage.show();
+
+        // 6. Cerrar la ventana actual
+        ((Stage) nicknameTextField.getScene().getWindow()).close(); 
+    }
+}
+9. GameController (controller/GameController.java)
+Controlador para la pantalla principal del juego. Recibe el objeto Player.
+Ruta: src/main/java/org/example/quicktype/controller/GameController.java
+package org.example.quicktype.controller;
+
+import javafx.fxml.FXML; 
+import javafx.event.ActionEvent;
+import org.example.quicktype.model.player.Player;
+import org.example.quicktype.model.alert.AlertBox; 
+
+/**
+ * @author IA Developer
+ * @version 1.0
+ * Controlador para la lógica del juego.
+ */
+public class GameController {
+    
+    private Player player; // Campo privado para guardar el objeto Player
+
+    // Método setter para que WelcomeController inyecte el objeto Player [37, 38]
+    public void setPlayer(Player player) { 
+        this.player = player;
+        // Opcional: Mostrar el nickname en la consola o en un label inicial de la vista del juego.
+        System.out.println("Jugador cargado: " + player.getNickname()); 
+    }
+
+    @FXML
+    // Maneja la acción del botón "Jugar" o "Validar" en la vista del juego.
+    public void onHandleButtonPlay(ActionEvent event) {
+        if (player != null) {
+            String title = "Comienzo del Juego";
+            String header = "Nivel 1";
+            // Usamos el dato del modelo (Player) para la lógica
+            String content = "El jugador " + player.getNickname() + " ha iniciado el nivel."; 
+            
+            new AlertBox().showAlert(title, header, content); 
+        }
+    }
+    
+    // Aquí se agregarían funciones para manejo de teclado KeyEvents [39] y lógica del juego.
+}
+VISTA (View) - Archivos FXML
+Se requiere la estructura FXML básica para que los controladores se mapeen correctamente. Se usa un VBox como contenedor raíz.
+10. welcome-view.fxml (Vista de Bienvenida)
+Contiene un campo de texto (TextField) para el nickname y un botón de inicio.
+Ruta: src/main/resources/org/example/quicktype/welcome-view.fxml
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox alignment="CENTER" spacing="16.0" 
+      xmlns:fx="http://javafx.com/fxml/1" 
+      xmlns="http://javafx.com/javafx/21" 
+      fx:controller="org.example.quicktype.controller.WelcomeController">
+    
+    <padding>
+        <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
+    </padding>
+
+    <Label text="Juego de Escritura Rápida" style="-fx-font-size: 18pt; -fx-font-weight: bold;"/>
+    <Label text="Ingresa tu Nickname:" />
+    
+    <!-- TextField para capturar el nickname -->
+    <TextField fx:id="nicknameTextField" promptText="Tu nickname aquí" minWidth="200" maxWidth="300" /> 
+    
+    <!-- Botón para iniciar el juego -->
+    <Button text="Jugar" onAction="#onHandleButtonPlay" style="-fx-font-fill: red; -fx-font-weight: bold;" /> 
+    
+</VBox>
+11. game-view.fxml (Vista Principal del Juego)
+Una estructura básica para el juego, utilizando AnchorPane o GridPane (como se sugiere en las fuentes para layouts complejos). Usaremos un BorderPane para definir regiones.
+Ruta: src/main/resources/org/example/quicktype/game-view.fxml
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.image.ImageView?>
+
+<BorderPane xmlns:fx="http://javafx.com/fxml/1" 
+            xmlns="http://javafx.com/javafx/21" 
+            fx:controller="org.example.quicktype.controller.GameController"
+            prefHeight="400.0" prefWidth="600.0">
+
+    <!-- Top: Título y Ayuda (Usando HBox para elementos horizontales) [48, 49] -->
+    <top>
+        <HBox alignment="CENTER_LEFT" style="-fx-background-color: black;" prefHeight="30.0">
+             <padding>
+                <Insets left="10.0" right="10.0" top="5.0" bottom="5.0"/>
+            </padding>
+            <Label text="A JUGAR ESCRITURA RÁPIDA" textFill="WHITE" style="-fx-font-size: 16pt; -fx-font-weight: bold;" />
+        </HBox>
+    </top>
+
+    <!-- Center: Contenido principal del juego (Aquí iría el temporizador y la palabra) -->
+    <center>
+        <VBox alignment="CENTER" spacing="20.0">
+            <Label text="PALABRA A ESCRIBIR" style="-fx-font-size: 16pt;" />
+            
+            <Label fx:id="wordToTypeLabel" text="EscribeRápidO" style="-fx-font-size: 24pt; -fx-font-weight: bold;" />
+            
+            <!-- Campo de entrada para el jugador -->
+            <TextField fx:id="inputTextField" promptText="Empieza a escribir aquí..." minWidth="300" onAction="#onHandleButtonPlay"/>
+            
+            <!-- Botón para forzar la validación -->
+            <Button text="Validar (Enter)" onAction="#onHandleButtonPlay"/>
+        </VBox>
+    </center>
+
+    <!-- Right: Resultados (Score, Timer) [50, 51] -->
+    <right>
+        <GridPane alignment="CENTER" hgap="10.0" vgap="10.0" style="-fx-border-color: #cccccc;">
+            <padding>
+                <Insets top="20.0" right="20.0" bottom="20.0" left="20.0"/>
+            </padding>
+            <Label text="Tiempo Restante:" GridPane.rowIndex="0" GridPane.columnIndex="0" />
+            <Label fx:id="timerLabel" text="20" GridPane.rowIndex="0" GridPane.columnIndex="1" />
+            
+            <Label text="Nivel:" GridPane.rowIndex="1" GridPane.columnIndex="0" />
+            <Label fx:id="levelLabel" text="1" GridPane.rowIndex="1" GridPane.columnIndex="1" />
+            
+            <!-- Placeholder para la lógica del GameController -->
+        </GridPane>
+    </right>
+
+</BorderPane>
