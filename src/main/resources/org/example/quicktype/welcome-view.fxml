@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.geometry.Insets?>
+
+<VBox alignment="CENTER" spacing="16.0" 
+      xmlns:fx="http://javafx.com/fxml/1" 
+      xmlns="http://javafx.com/javafx/21" 
+      fx:controller="org.example.quicktype.controller.WelcomeController">
+    
+    <padding>
+        <Insets bottom="40.0" left="40.0" right="40.0" top="40.0" />
+    </padding>
+
+    <Label text="Juego de Escritura Rápida" style="-fx-font-size: 18pt; -fx-font-weight: bold;"/>
+    <Label text="Ingresa tu Nickname:" />
+    
+    <!-- TextField para capturar el nickname -->
+    <TextField fx:id="nicknameTextField" promptText="Tu nickname aquí" minWidth="200" maxWidth="300" /> 
+    
+    <!-- Botón para iniciar el juego -->
+    <Button text="Jugar" onAction="#onHandleButtonPlay" style="-fx-font-fill: red; -fx-font-weight: bold;" /> 
+    
+</VBox>

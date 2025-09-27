@@ -1,2 +1,26 @@
+modules = ["java"]
 [agent]
 expertMode = true
+
+[workflows]
+runButton = "Project"
+
+[[workflows.workflow]]
+name = "Project"
+mode = "parallel"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "workflow.run"
+args = "JavaFX App"
+
+[[workflows.workflow]]
+name = "JavaFX App"
+author = "agent"
+
+[[workflows.workflow.tasks]]
+task = "shell.exec"
+args = "mvn clean javafx:run"
+
+[workflows.workflow.metadata]
+outputType = "console"
