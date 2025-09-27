@@ -1,0 +1,47 @@
+Contexto: El proyecto "Escritura Rápida" (basado en JavaFX) presenta un fallo en la interactividad: al terminar de escribir la palabra, el juego no registra la validación ni avanza al siguiente desafío. Además, se requiere aplicar la progresión de dificultad específica.
+Objetivos del Cambio:
+1. Asegurar que la introducción de la palabra sea capturada como un evento de validación (probablemente al presionar la tecla Enter).
+2. Implementar la lógica de progresión correcta: detener el temporizador del nivel actual, avanzar al siguiente nivel y cargar una nueva palabra.
+3. Ajustar el cálculo del tiempo límite según la nueva regla de dificultad.
+I. Corrección de Flujo de Juego y Aceptación de la Palabra (Controlador y Vista)
+La causa de que "no acepte la palabra para poner otra" y "no merma tiempo" (asumiendo que "merma tiempo" se refiere a la finalización exitosa del temporizador para reiniciar un nuevo nivel) es la falta de un manejador de eventos que dispare la lógica central al finalizar la escritura.
+Acciones Requeridas en Replit:
+1. En la Interfaz FXML (Vista):
+    ◦ Asegúrate de que el campo de texto de entrada del jugador (probablemente un TextField) esté configurado para capturar el evento de acción, típicamente cuando el usuario presiona Enter. Este evento debe estar vinculado a un método en el controlador (ej: onValidateWord).
+2. En el GameController (Controlador):
+    ◦ Modifica el método vinculado a la validación de entrada (ej. onValidateWord o onHandleKeyTextField).
+    ◦ Cuando se recibe el evento (que indica que el usuario terminó de escribir): a.  Captura el texto ingresado por el jugador y la palabra objetivo (almacenada en el Modelo). b.  Implementa la validación exacta (criterio HU-1). c.  Si la palabra es correcta: i.  Detén el temporizador del nivel en curso (terminando así la "merma de tiempo" del nivel anterior). ii. Incrementa el nivel. iii. Llama a la lógica del Modelo para calcular el nuevo tiempo límite (ver Sección II). iv. Carga una nueva palabra/frase aleatoria (HU-1). v.  Reinicia el temporizador con el nuevo tiempo límite calculado. vi. Muestra la retroalimentación positiva (HU-4). d.  Si la palabra es incorrecta o el tiempo se acaba: Registra un fallo y muestra el mensaje de error (HU-4).
+II. Ajuste de la Lógica de Dificultad (Modelo)
+Modifica la lógica de progresión para que el tiempo disminuya en 4 segundos cada 2 niveles, manteniendo un mínimo de 2 segundos.
+Implementación Sugerida (en la clase de lógica del juego o Model):
+/**
+ * REQUISITO: Calcule el tiempo limite para el nivel dado.
+ * El tiempo inicial es 20s. Se reduce en 4s cada 2 niveles alcanzados, 
+ * sin bajar de 2s.
+ */
+public double calcularTiempoLimite(int nivelActual) {
+    // Definiciones
+    final double TIEMPO_INICIAL = 20.0;
+    final double REDUCCION_POR_CICLO = 4.0;
+    final double TIEMPO_MINIMO = 2.0;
+
+    // Calcular cuántos ciclos de reducción de 4 segundos se han completado.
+    // La reducción comienza después de completar el Nivel 2 (en Nivel 3).
+    // Si nivelActual = 1 o 2, (nivelActual - 1) / 2 = 0.
+    // Si nivelActual = 3 o 4, (nivelActual - 1) / 2 = 1 (1 ciclo completo, -4s).
+    // Si nivelActual = 5 o 6, (nivelActual - 1) / 2 = 2 (2 ciclos completos, -8s).
+    int ciclosCompletados = (nivelActual - 1) / 2;
+    
+    double tiempoCalculado = TIEMPO_INICIAL - (ciclosCompletados * REDUCCION_POR_CICLO);
+    
+    // Aplicar el tiempo mínimo absoluto de 2 segundos.
+    return Math.max(tiempoCalculado, TIEMPO_MINIMO);
+}
+Verificación de la Progresión:
+• Nivel 1: 20.0 s
+• Nivel 2: 20.0 s
+• Nivel 3: 16.0 s (Reducción de 4s)
+• Nivel 5: 12.0 s
+• Nivel 7: 8.0 s
+• Nivel 9: 4.0 s
+• Nivel 11 y superiores: 2.0 s (Mínimo alcanzado)
